@@ -48,13 +48,16 @@ export const upsertUserProgress = async (courseId: number) => {
     redirect("/learn");
   }
 
-  await db.insert(userProgress).values({
-    userId,
-    activeCourseId: courseId,
-    userName: user.firstName || user.username || "User",
-    userImageSrc: user.imageUrl || "/mascot.png",
-    role: "learner",
-  });
+  await db
+    .insert(userProgress)
+    .values({
+      userId,
+      activeCourseId: courseId,
+      userName: user.firstName || user.username || "User",
+      userImageSrc: user.imageUrl || "/mascot.png",
+      role: "learner",
+    })
+    .onConflictDoNothing();
 
   revalidatePath("/courses");
   revalidatePath("/learn");
@@ -84,13 +87,16 @@ export const provisionDefaultLearnerProgress = async (courseId: number = 1) => {
     return existing;
   }
 
-  await db.insert(userProgress).values({
-    userId,
-    activeCourseId: courseId,
-    userName: user?.firstName || user?.username || "Learner",
-    userImageSrc: user?.imageUrl || "/mascot.png",
-    role: "learner",
-  });
+  await db
+    .insert(userProgress)
+    .values({
+      userId,
+      activeCourseId: courseId,
+      userName: user?.firstName || user?.username || "Learner",
+      userImageSrc: user?.imageUrl || "/mascot.png",
+      role: "learner",
+    })
+    .onConflictDoNothing();
 
   return await getUserProgress();
 };
