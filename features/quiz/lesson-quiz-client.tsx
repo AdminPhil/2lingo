@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { upsertChallengeProgress } from "@/actions/challenge-progress";
 import { reduceHearts } from "@/actions/user-progress";
 import { V2Quiz } from "./v2-quiz";
@@ -83,12 +85,16 @@ export const LessonQuizClient = ({
   isSuperIzazov = false,
   lessonOrder = 1,
 }: Props) => {
-  const normalized = normalizeIncomingChallenges(initialLessonChallenges);
+  // Freeze the lesson's challenge & option order on mount so Server Action
+  // revalidatePath("/lesson") never reshuffles cards under the learner's finger.
+  const [challenges] = useState(() =>
+    normalizeIncomingChallenges(initialLessonChallenges)
+  );
 
   return (
     <V2Quiz
       lessonId={initialLessonId}
-      challenges={normalized}
+      challenges={challenges}
       initialHearts={initialHearts}
       initialPercentage={initialPercentage}
       isSuperIzazov={isSuperIzazov}
