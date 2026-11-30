@@ -2,13 +2,13 @@
 
 > **Status:** 🏛️ **LIVING TICKETING REGISTRY & HISTORICAL AUDIT TRAIL**  
 > **Repository:** `AdminPhil/2lingo`  
-> **Total Change Requests:** 93 Completed | 6 Queued (CR-088, CR-095 to CR-099)  
+> **Total Change Requests:** 96 Completed | 6 Queued (CR-088, CR-095 to CR-099)  
 > **Total Bug Tickets:** 48 Resolved (BUG-001 to BUG-046, BUG-048, BUG-049) | 1 Open (BUG-047)  
 > **Chronological Narrative:** For detailed release notes and code diffs, see [`docs/CHANGELOG.md`](./CHANGELOG.md).  
 
 ---
 
-## 🚀 Part 1: Change Requests Master Ledger (CR-001 to CR-099)
+## 🚀 Part 1: Change Requests Master Ledger (CR-001 to CR-102)
 
 | Ticket ID | Category / Epic | Title & Summary | Date | Status |
 | :---: | :--- | :--- | :---: | :---: |
@@ -111,6 +111,9 @@
 | **CR-097** | Curriculum / Distractors | **Minimal-Pair Morphological Distractors for Worlds 5–12 (P1):** Upgrade L3–L4 `ASSIST` options in Worlds 5–12 from `0%` minimal pairs to `30–45%` Croatian case & conjugation minimal pairs (e.g., *u luku* vs. *u luci*, *učimo* vs. *učit ćemo*) to eliminate 1-word keyword spotting and end the World 9 `0%` recognition ceiling. | 2026-11-19 | ⏳ Queued |
 | **CR-098** | Quiz Engine / Active Recall | **Active Recall Challenge Mechanics Phase 1: `LISTEN` & `BUILD_SENTENCE` (P1):** Extend `challengesEnum` (`db/schema.ts`) and `app/lesson/` UI with Tier 3 Audio-Only Listening (`LISTEN`, reusing existing 4,036 neural `.mp3` clips) and Tier 5 Word-Bank Sentence Assembly (`BUILD_SENTENCE`) to break the `0%` active production ceiling. | 2026-11-19 | ⏳ Queued |
 | **CR-099** | Pedagogy / Spaced Repetition | **Half-Life Regression Spiral Reviews & `MATCH_PAIRS` / `CLOZE` Mechanics (P2):** Introduce personalized cross-world spiral review nodes powered by `challenge_mistakes` + recency decay to lift forward vocabulary retention (`34.7% → 60%+`), alongside Tier 4 (`MATCH_PAIRS`) and Tier 6 (`CLOZE` case/verb-ending drills). | 2026-11-19 | ⏳ Queued |
+| **CR-100** | Learner Experience / Navigation | **Croatian Journey Passport on `/quests` & Decluttered `/learn` Header:** Removes the top `WorldNavigator` jump-pill bar from `/learn`, adds a compact `🗺️ Journey` link pill in `/learn`'s sticky `<Header />` pointing to `/quests#journey` (with `#unit-X` hash auto-scroll guard and `scroll-mt-24`), and renders the 12-World Croatian Journey Passport (`#journey`) on `/quests` above XP Quest milestones grouped by Levels 1–3 with status badges, unit progress bar, and clickable `/learn?level=N#unit-X` links for completed/current worlds only. | 2026-11-30 | ✅ Verified |
+| **CR-101** | Marketing / Onboarding UX | **Welcome Page "How Does It Work?" Pill & Interactive Journey Modal:** Adds an understated `✨ How does CroLingo work?` pill on `/` preserving Material 3 hero alignment (`CR-084` / `CR-085`), opening an accessible `HowItWorksModal` (`Escape`, backdrop, `✕` dismissal) highlighting the 5-lesson unit rhythm, all 12 Croatian regional worlds across Levels 1–3, the 100% free COPPA-safe family/classroom promise with `Start Learning (Free)` CTA, and updates footer copy to `60 Units across 12 Worlds`. | 2026-11-30 | ✅ Verified |
+| **CR-102** | Administration / Curriculum Visibility | **`/admin` Curriculum & World Map Tab with Learner Avatar Pins:** Adds a `🗺️ Curriculum Map` tab to `/admin` (restricted via `CR-077` `isAdmin()` RBAC) displaying all 12 Croatian Worlds across Levels 1–3 via `CurriculumMapPanel` with pinned pod learner mascot avatars (`userImageSrc` + name tooltip at `Math.ceil(activeUnitOrder / 5)` respecting Pod Switcher filtering) and inline accordion World expansion showing 5 unit titles/grammar focus and dinner-table prompts without mutating preview links or `CR-087` scroll-lock. | 2026-11-30 | ✅ Verified |
 
 ---
 

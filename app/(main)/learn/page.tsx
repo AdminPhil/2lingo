@@ -16,7 +16,6 @@ import { provisionDefaultLearnerProgress } from "@/actions/user-progress";
 
 import { Unit } from "./unit";
 import { Header } from "./header";
-import { WorldNavigator } from "./world-navigator";
 import { LevelMilestoneGateway } from "./level-milestone-gateway";
 import { CheerBanner } from "@/components/cheer-banner";
 import { V2WelcomeBanner } from "@/components/v2-welcome-banner";
@@ -125,17 +124,17 @@ const LearnPage = async ({ searchParams }: Props) => {
         />
         {userProgress.role === "parent" && <ParentModeBanner />}
         <CheerBanner cheers={unseenCheers} />
-        <WorldNavigator
-          activeUnitOrder={activeUnitOrder}
-          selectedLevel={selectedLevel}
-        />
         {selectedLevel > 1 && visibleUnits.length > 0 && (
           <div className="mb-8">
             <LevelMilestoneGateway level={selectedLevel === 2 ? 2 : 3} />
           </div>
         )}
         {visibleUnits.map((unit) => (
-          <div key={unit.id} id={`unit-${unit.order}`} className="mb-10">
+          <div
+            key={unit.id}
+            id={`unit-${unit.order}`}
+            className="mb-10 scroll-mt-28 lg:scroll-mt-24"
+          >
             <Unit
               id={unit.id}
               order={unit.order}

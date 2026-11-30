@@ -62,8 +62,21 @@ export const LessonButton = ({
   const currentButtonRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.location.hash.startsWith("#unit-")
+    ) {
+      return;
+    }
+
     if (current && currentButtonRef.current) {
       const timer = setTimeout(() => {
+        if (
+          typeof window !== "undefined" &&
+          window.location.hash.startsWith("#unit-")
+        ) {
+          return;
+        }
         currentButtonRef.current?.scrollIntoView({
           behavior: "smooth",
           block: "center",

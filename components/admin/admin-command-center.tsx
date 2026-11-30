@@ -15,6 +15,7 @@ import {
   GraduationCap,
   Settings,
   Flame,
+  Map as MapIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -27,6 +28,7 @@ import { AddChildModal } from "@/components/admin/add-child-modal";
 import { ParentSetupWizardModal } from "@/components/admin/parent-setup-wizard-modal";
 import { TeacherSetupWizardModal } from "@/components/admin/teacher-setup-wizard-modal";
 import { JoinSlideModal } from "@/components/admin/join-slide-modal";
+import { CurriculumMapPanel } from "@/components/admin/curriculum-map-panel";
 import { ADMIN_BTN_PRIMARY, ADMIN_BTN_SECONDARY } from "@/components/admin/admin-button-styles";
 import type { TrickyWordsAnalytics } from "@/db/queries";
 
@@ -46,7 +48,7 @@ type FormattedPod = {
   }[];
 };
 
-type LearnerData = {
+export type LearnerData = {
   userId: string;
   userName: string;
   userImageSrc: string;
@@ -55,6 +57,8 @@ type LearnerData = {
   heartsUsed: number;
   streak: number;
   lastActiveDate: string | null;
+  activeUnitOrder?: number;
+  role?: string;
 };
 
 type Props = {
@@ -98,7 +102,7 @@ export const AdminCommandCenter = ({
   analyticsData,
   initialWizard,
 }: Props) => {
-  const [activeTab, setActiveTab] = useState<"learners" | "analytics" | "teams">("learners");
+  const [activeTab, setActiveTab] = useState<"learners" | "analytics" | "curriculum" | "teams">("learners");
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [origin, setOrigin] = useState("https://twolingo.onrender.com");
@@ -376,13 +380,14 @@ export const AdminCommandCenter = ({
       </div>
 
       {/* =================================================================== */}
-      {/* INTERACTIVE 3-TAB WORKSPACE BAR (Replaces Dead Preview Cards)       */}
+      {/* INTERACTIVE 4-TAB WORKSPACE BAR (Replaces Dead Preview Cards)       */}
       {/* =================================================================== */}
       <div className="bg-white p-1.5 rounded-2xl border-2 border-slate-200 shadow-xs mb-6 flex flex-wrap gap-1.5">
         <button
           type="button"
           onClick={() => setActiveTab("learners")}
-          className={`flex-1 min-w-[200px] py-3 px-4 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-2 ${
+          aria-pressed={activeTab === "learners"}
+          className={`flex-1 min-w-[165px] sm:min-w-[180px] py-3 px-4 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-2 ${
             activeTab === "learners"
               ? "bg-blue-600 text-white border-b-4 border-blue-800 shadow-xs"
               : "text-slate-600 hover:bg-slate-100"
@@ -404,7 +409,8 @@ export const AdminCommandCenter = ({
         <button
           type="button"
           onClick={() => setActiveTab("analytics")}
-          className={`flex-1 min-w-[200px] py-3 px-4 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-2 ${
+          aria-pressed={activeTab === "analytics"}
+          className={`flex-1 min-w-[165px] sm:min-w-[180px] py-3 px-4 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-2 ${
             activeTab === "analytics"
               ? "bg-blue-600 text-white border-b-4 border-blue-800 shadow-xs"
               : "text-slate-600 hover:bg-slate-100"
@@ -425,8 +431,32 @@ export const AdminCommandCenter = ({
 
         <button
           type="button"
+          onClick={() => setActiveTab("curriculum")}
+          aria-pressed={activeTab === "curriculum"}
+          className={`flex-1 min-w-[165px] sm:min-w-[180px] py-3 px-4 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-2 ${
+            activeTab === "curriculum"
+              ? "bg-blue-600 text-white border-b-4 border-blue-800 shadow-xs"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <MapIcon className="h-4 w-4" />
+          <span>🗺️ Curriculum Map</span>
+          <span
+            className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+              activeTab === "curriculum"
+                ? "bg-white/20 text-white"
+                : "bg-indigo-50 text-indigo-800 border border-indigo-200"
+            }`}
+          >
+            12 Worlds
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab("teams")}
-          className={`flex-1 min-w-[200px] py-3 px-4 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-2 ${
+          aria-pressed={activeTab === "teams"}
+          className={`flex-1 min-w-[165px] sm:min-w-[180px] py-3 px-4 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-2 ${
             activeTab === "teams"
               ? "bg-blue-600 text-white border-b-4 border-blue-800 shadow-xs"
               : "text-slate-600 hover:bg-slate-100"
@@ -499,6 +529,16 @@ export const AdminCommandCenter = ({
       {/* =================================================================== */}
       {activeTab === "analytics" && (
         <TrickyWordsCard analytics={analyticsData} />
+      )}
+
+      {/* =================================================================== */}
+      {/* TAB 3: 12-WORLD CURRICULUM MAP WITH LEARNER AVATAR PINS             */}
+      {/* =================================================================== */}
+      {activeTab === "curriculum" && (
+        <CurriculumMapPanel
+          learners={learners}
+          teamName={isGlobalView ? "All Platform" : podName}
+        />
       )}
 
       {/* =================================================================== */}

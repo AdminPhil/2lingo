@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { and, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray } from "drizzle-orm";
 import { auth } from "@clerk/nextjs/server";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -836,4 +836,141 @@ export const getTrickyWordsAnalytics = cache(async (userIds?: string[]): Promise
     totalCompleted,
     overallAccuracyRate,
   };
+});
+
+export const getLearnersActiveUnitOrders = cache(async (userIds: string[]): Promise<Record<string, number>> => {
+  const uniqueUserIds = Array.from(new Set(userIds.filter(Boolean)));
+  if (uniqueUserIds.length === 0) {
+    return {};
+  }
+
+  const progressRows = await db
+    .select({
+      userId: userProgress.userId,
+      activeCourseId: userProgress.activeCourseId,
+    })
+    .from(userProgress)
+    .where(inArray(userProgress.userId, uniqueUserIds));
+
+  const userCourseMap = new Map<string, number>();
+  const courseIdSet = new Set<number>();
+
+  for (const row of progressRows) {
+    if (row.activeCourseId !== null && row.activeCourseId !== undefined) {
+      userCourseMap.set(row.userId, row.activeCourseId);
+      courseIdSet.add(row.activeCourseId);
+    }
+  }
+
+  const courseIds = Array.from(courseIdSet);
+  if (courseIds.length === 0) {
+    return Object.fromEntries(uniqueUserIds.map((uid) => [uid, 1]));
+  }
+
+  const [skeletonRows, challengeProgressRows] = await Promise.all([
+    db
+      .select({
+        courseId: units.courseId,
+        unitOrder: units.order,
+        lessonId: lessons.id,
+        lessonOrder: lessons.order,
+        challengeId: challenges.id,
+      })
+      .from(units)
+      .innerJoin(lessons, eq(lessons.unitId, units.id))
+      .innerJoin(challenges, eq(challenges.lessonId, lessons.id))
+      .where(inArray(units.courseId, courseIds))
+      .orderBy(asc(units.courseId), asc(units.order), asc(lessons.order), asc(challenges.id)),
+    db
+      .select({
+        userId: challengeProgress.userId,
+        challengeId: challengeProgress.challengeId,
+        completed: challengeProgress.completed,
+      })
+      .from(challengeProgress)
+      .where(inArray(challengeProgress.userId, uniqueUserIds)),
+  ]);
+
+  type CourseLesson = {
+    unitOrder: number;
+    lessonId: number;
+    challengeIds: number[];
+  };
+
+  const courseLessonsMap = new Map<number, CourseLesson[]>();
+  const courseLessonLookup = new Map<string, CourseLesson>();
+  const courseMaxUnitOrder = new Map<number, number>();
+
+  for (const row of skeletonRows) {
+    const prevMax = courseMaxUnitOrder.get(row.courseId) ?? 1;
+    if (row.unitOrder > prevMax) {
+      courseMaxUnitOrder.set(row.courseId, row.unitOrder);
+    }
+
+    const lessonKey = `${row.courseId}:${row.lessonId}`;
+    let lessonEntry = courseLessonLookup.get(lessonKey);
+    if (!lessonEntry) {
+      lessonEntry = {
+        unitOrder: row.unitOrder,
+        lessonId: row.lessonId,
+        challengeIds: [],
+      };
+      courseLessonLookup.set(lessonKey, lessonEntry);
+
+      let courseLessons = courseLessonsMap.get(row.courseId);
+      if (!courseLessons) {
+        courseLessons = [];
+        courseLessonsMap.set(row.courseId, courseLessons);
+      }
+      courseLessons.push(lessonEntry);
+    }
+    lessonEntry.challengeIds.push(row.challengeId);
+  }
+
+  const userChallengeMap = new Map<string, { completed: Set<number>; incomplete: Set<number> }>();
+  for (const row of challengeProgressRows) {
+    let entry = userChallengeMap.get(row.userId);
+    if (!entry) {
+      entry = { completed: new Set<number>(), incomplete: new Set<number>() };
+      userChallengeMap.set(row.userId, entry);
+    }
+    if (row.completed) {
+      entry.completed.add(row.challengeId);
+    } else {
+      entry.incomplete.add(row.challengeId);
+    }
+  }
+
+  const result: Record<string, number> = {};
+  for (const uid of uniqueUserIds) {
+    const courseId = userCourseMap.get(uid);
+    if (!courseId) {
+      result[uid] = 1;
+      continue;
+    }
+
+    const courseLessons = courseLessonsMap.get(courseId);
+    if (!courseLessons || courseLessons.length === 0) {
+      result[uid] = 1;
+      continue;
+    }
+
+    const userProg = userChallengeMap.get(uid);
+    const firstUncompletedLesson = courseLessons.find((lesson) =>
+      lesson.challengeIds.some(
+        (challengeId) =>
+          !userProg ||
+          !userProg.completed.has(challengeId) ||
+          userProg.incomplete.has(challengeId)
+      )
+    );
+
+    if (firstUncompletedLesson) {
+      result[uid] = Math.max(1, firstUncompletedLesson.unitOrder);
+    } else {
+      result[uid] = Math.max(1, courseMaxUnitOrder.get(courseId) ?? 1);
+    }
+  }
+
+  return result;
 });

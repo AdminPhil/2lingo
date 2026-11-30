@@ -12,7 +12,7 @@ import { evaluateDailyHeartRefill } from "@/lib/heart-refill";
 import { generateRandomPodCode } from "@/lib/pod-code";
 import { Button } from "@/components/ui/button";
 import { AdminCommandCenter } from "@/components/admin/admin-command-center";
-import { getTrickyWordsAnalytics } from "@/db/queries";
+import { getLearnersActiveUnitOrders, getTrickyWordsAnalytics } from "@/db/queries";
 
 type Props = {
   searchParams?: Promise<{
@@ -163,7 +163,15 @@ const AdminPage = async ({ searchParams }: Props) => {
 
   const analyticsUserIds =
     isGlobalView ? undefined : learners.map((l) => l.userId);
-  const analyticsData = await getTrickyWordsAnalytics(analyticsUserIds);
+  const learnerUserIds = learners.map((l) => l.userId);
+  const [analyticsData, activeUnitOrders] = await Promise.all([
+    getTrickyWordsAnalytics(analyticsUserIds),
+    getLearnersActiveUnitOrders(learnerUserIds),
+  ]);
+  const learnersWithUnitOrder = learners.map((l) => ({
+    ...l,
+    activeUnitOrder: activeUnitOrders[l.userId] ?? 1,
+  }));
 
   const podName = activePod?.name || "Family Team";
   const podType = activePod?.type || "family";
@@ -246,7 +254,7 @@ const AdminPage = async ({ searchParams }: Props) => {
           progressPercent={progressPercent}
           activeStreakCount={activeStreakCount}
           formattedPods={formattedPods}
-          learners={learners}
+          learners={learnersWithUnitOrder}
           availableUsers={allLearners.map((l) => ({
             userId: l.userId,
             userName: l.userName,

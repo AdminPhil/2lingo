@@ -201,7 +201,7 @@ export default async function Home({ searchParams }: Props) {
         </div>
 
         <p className="text-xs text-slate-500 font-semibold text-center sm:text-left mt-4">
-          Free for diaspora families &amp; heritage language schools • Protected educational sanctuary • 45 Units across 9 Worlds
+          Free for diaspora families &amp; heritage language schools • Protected educational sanctuary • 60 Units across 12 Worlds
         </p>
       </div>
     </div>

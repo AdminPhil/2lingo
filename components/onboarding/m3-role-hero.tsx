@@ -25,6 +25,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { HowItWorksModal } from "@/components/marketing/how-it-works-modal";
 
 type Props = {
   isParent?: boolean;
@@ -71,6 +72,7 @@ export const M3RoleHero = ({
   initialTeamName = "",
 }: Props) => {
   const [setupRole, setSetupRole] = useState<SetupRole>(null);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState(initialJoinCode);
   const [activeJoinCode, setActiveJoinCode] = useState(initialJoinCode);
   const [showCodeInput, setShowCodeInput] = useState(Boolean(initialJoinCode));
@@ -348,6 +350,23 @@ export const M3RoleHero = ({
           </Link>
         </div>
       </SignedIn>
+
+      {/* Subtle How Does CroLingo Work? Pill (CR-101) */}
+      <button
+        type="button"
+        onClick={() => setShowHowItWorks(true)}
+        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-100/90 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:text-blue-800 transition cursor-pointer max-w-full"
+      >
+        <span aria-hidden="true">✨</span>
+        <span>How does CroLingo work?</span>
+      </button>
+
+      <HowItWorksModal
+        open={showHowItWorks}
+        onOpenChange={setShowHowItWorks}
+        learnerRedirectUrl={learnerRedirectUrl}
+        isParent={isParent}
+      />
     </div>
   );
 };
