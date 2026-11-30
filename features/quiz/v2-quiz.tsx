@@ -206,6 +206,7 @@ export const V2Quiz = ({
           recycle={false}
           numberOfPieces={500}
           tweenDuration={10000}
+          className="pointer-events-none"
         />
         <div className="flex flex-col gap-y-4 lg:gap-y-6 max-w-lg mx-auto text-center items-center justify-center h-full px-4">
           <Image src="/finish.svg" alt="Finish" className="hidden lg:block" height={100} width={100} />

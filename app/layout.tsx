@@ -23,7 +23,7 @@ export default function RootLayout({
     <ClerkProvider afterSignOutUrl="/">
       <html lang="en">
         <body className={font.className}>
-          <Toaster />
+          <Toaster position="top-center" />
           <ExitModal />
           <HeartsModal />
           <PracticeModal />
