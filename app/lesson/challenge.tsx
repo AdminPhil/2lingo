@@ -10,6 +10,7 @@ type Props = {
   selectedOption?: number;
   disabled?: boolean;
   type: typeof challenges.$inferSelect["type"];
+  muteAudio?: boolean;
 };
 
 export const Challenge = ({
@@ -19,6 +20,7 @@ export const Challenge = ({
   selectedOption,
   disabled,
   type,
+  muteAudio = false,
 }: Props) => {
   const hasImages = options.some((option) => Boolean(option.imageSrc));
 
@@ -42,6 +44,7 @@ export const Challenge = ({
           audioSrc={option.audioSrc}
           disabled={disabled}
           type={type}
+          muteAudio={muteAudio}
         />
       ))}
     </div>

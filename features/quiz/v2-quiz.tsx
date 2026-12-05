@@ -314,6 +314,7 @@ export const V2Quiz = ({
                   selectedOption={state.selectedOptionId ?? undefined}
                   disabled={isSubmitting}
                   type={challenge.type === "SELECT" ? "SELECT" : "ASSIST"}
+                  muteAudio={challenge.type === "LISTEN"}
                 />
               )}
             </div>

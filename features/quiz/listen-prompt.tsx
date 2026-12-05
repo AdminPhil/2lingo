@@ -55,19 +55,19 @@ export const ListenPrompt = ({ audioSrc, fallbackText = "", disabled }: Props) =
           onEnded={() => setActiveMode(null)}
         />
       )}
-      <div className="flex items-center justify-center gap-x-4">
+      <div className="flex items-center justify-center gap-x-3">
         <button
           type="button"
           onClick={() => playAtRate(1, "normal")}
           disabled={disabled}
           aria-label="Play Croatian audio"
           className={cn(
-            "h-20 w-20 rounded-3xl bg-sky-500 hover:bg-sky-600 text-white border-b-4 border-sky-700 active:border-b-0 active:translate-y-0.5 flex items-center justify-center shadow-md transition-all cursor-pointer",
+            "h-16 w-16 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white border-2 border-b-4 border-sky-700 active:border-b-2 active:translate-y-0.5 flex items-center justify-center shadow-sm transition-all cursor-pointer",
             activeMode === "normal" && "ring-4 ring-sky-200 scale-105",
             disabled && "opacity-50 pointer-events-none"
           )}
         >
-          <Volume2 className="h-9 w-9" />
+          <Volume2 className="h-8 w-8" />
         </button>
 
         <button
@@ -77,12 +77,12 @@ export const ListenPrompt = ({ audioSrc, fallbackText = "", disabled }: Props) =
           aria-label="Play slowly"
           title="Play slowly (0.72x)"
           className={cn(
-            "h-14 w-14 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border-2 border-b-4 border-sky-300 active:border-b-2 active:translate-y-0.5 flex items-center justify-center transition-all cursor-pointer",
+            "h-16 w-16 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border-2 border-b-4 border-sky-300 active:border-b-2 active:translate-y-0.5 flex items-center justify-center shadow-sm transition-all cursor-pointer",
             activeMode === "slow" && "ring-4 ring-sky-200 scale-105",
             disabled && "opacity-50 pointer-events-none"
           )}
         >
-          <Snail className="h-6 w-6" />
+          <Snail className="h-7 w-7" />
         </button>
       </div>
       <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">

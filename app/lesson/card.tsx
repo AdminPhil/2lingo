@@ -18,6 +18,7 @@ type Props = {
   disabled?: boolean;
   status?: "correct" | "wrong" | "none";
   type: typeof challenges.$inferSelect["type"];
+  muteAudio?: boolean;
 };
 
 export const Card = ({
@@ -31,17 +32,19 @@ export const Card = ({
   status,
   disabled,
   type,
+  muteAudio = false,
 }: Props) => {
   const [hasImageError, setHasImageError] = useState(false);
-  const [audio, _, controls] = useAudio({ src: audioSrc || "" });
+  const [audio, _, controls] = useAudio({ src: muteAudio ? "" : (audioSrc || "") });
 
   const playSound = useCallback(() => {
+    if (muteAudio) return;
     if (audioSrc) {
       controls.play();
     } else {
       speakText(text);
     }
-  }, [audioSrc, controls, text]);
+  }, [muteAudio, audioSrc, controls, text]);
 
   const handleClick = useCallback(() => {
     if (disabled) return;
@@ -157,18 +160,20 @@ export const Card = ({
           </div>
 
           {/* Right Audio Button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              playSound();
-            }}
-            className="p-1.5 hover:bg-black/10 rounded-lg transition text-neutral-400 hover:text-sky-600 shrink-0 cursor-pointer ml-1"
-            title="Read aloud"
-            aria-label="Read aloud"
-          >
-            <Volume2 className="h-4 w-4" />
-          </button>
+          {!muteAudio && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                playSound();
+              }}
+              className="p-1.5 hover:bg-black/10 rounded-lg transition text-neutral-400 hover:text-sky-600 shrink-0 cursor-pointer ml-1"
+              title="Read aloud"
+              aria-label="Read aloud"
+            >
+              <Volume2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
       )}
 
@@ -203,18 +208,20 @@ export const Card = ({
           </div>
 
           {/* Right Audio Button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              playSound();
-            }}
-            className="p-1.5 hover:bg-black/10 rounded-lg transition text-neutral-400 hover:text-sky-600 shrink-0 cursor-pointer ml-1"
-            title="Read aloud"
-            aria-label="Read aloud"
-          >
-            <Volume2 className="h-4 w-4" />
-          </button>
+          {!muteAudio && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                playSound();
+              }}
+              className="p-1.5 hover:bg-black/10 rounded-lg transition text-neutral-400 hover:text-sky-600 shrink-0 cursor-pointer ml-1"
+              title="Read aloud"
+              aria-label="Read aloud"
+            >
+              <Volume2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
       )}
     </div>

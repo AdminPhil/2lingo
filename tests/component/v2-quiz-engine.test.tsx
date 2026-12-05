@@ -99,9 +99,10 @@ describe("<V2Quiz /> 4-Tier State-Machine Engine (LISTEN + BUILD_SENTENCE)", () 
       />
     );
 
-    // 1. Tier 3 LISTEN challenge renders audio player & options
+    // 1. Tier 3 LISTEN challenge renders audio player & options (with per-card audio muted!)
     expect(screen.getByText("Listen and select the Croatian phrase")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Play Croatian audio" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Read aloud" })).toBeNull();
     fireEvent.click(screen.getByText("Dobro jutro."));
     fireEvent.click(screen.getByRole("button", { name: /check/i }));
 
