@@ -4,6 +4,13 @@ All notable changes, pedagogical updates, curriculum expansions, and infrastruct
 
 ---
 
+## [2026-12-05] - Mute Answer Cards on `LISTEN` Challenges & Match Snail/Listen Button Sizing (BUG-050, BUG-051)
+### Fixed
+- **Tier 3 `LISTEN` Audio Giveaway Fix (`BUG-050`, `app/lesson/card.tsx`, `app/lesson/challenge.tsx`, `features/quiz/v2-quiz.tsx`):** Added `muteAudio?: boolean` prop passed as `muteAudio={challenge.type === "LISTEN"}` so clicking answer cards during listening comprehension neither plays option `.mp3` clips nor falls back to browser TTS (`speakText`), and hides per-card speaker buttons (`ef2c482`). Added regression assertion in `tests/component/v2-quiz-engine.test.tsx`.
+- **Listen & Snail Button Parity (`BUG-051`, `features/quiz/listen-prompt.tsx`):** Standardized both the primary Listen button and slow-speed Snail button to matching `h-16 w-16 rounded-2xl border-2 border-b-4` dimensions with balanced icon sizing (`ef2c482`).
+
+---
+
 ## [2026-11-19] - Pedagogical Scaling & Duolingo-Standard Curriculum Audit (CR-094)
 ### Added
 - **Read-Only Pedagogical Telemetry Engine (`lib/pedagogy-metrics.ts`, `scripts/audit-pedagogy-metrics.ts`, `package.json`):** Implemented a strictly `SELECT`-only 4-pillar curriculum analytics script (`npm run audit:pedagogy`, supporting `--format=markdown|json|csv-worlds|csv-units` and `--out=<path>`) evaluating all 12 Worlds / 60 Units / 240 Lessons / 1,009 Challenges / 4,036 Options and anonymized `challenge_progress` / `challenge_mistakes` telemetry across lexical density, spaced-repetition spiral retention, distractor hardness & minimal-pair rates, Unicode diacritic-safe Croatian grammar/CEFR progression (`č, ć, š, ž, đ`), Duolingo 6-tier mechanic ladder coverage, and 1–5 Duolingo Alignment Rubric scoring.
